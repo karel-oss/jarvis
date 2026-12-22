@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Jarvis</title>
+  <meta name="description" content="Het persoonlijke Jarvis consoleconcept.">
+  <style>
+    :root {
+      --bg: #050a12;
+      --panel: rgba(10, 24, 39, 0.82);
+      --line: rgba(88, 201, 255, 0.22);
+      --cyan: #70d8ff;
+      --blue: #3f8cff;
+      --text: #edf8ff;
+      --muted: #91a9b9;
+      --green: #56d79b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: Inter, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(39, 115, 175, 0.18), transparent 32rem),
+        linear-gradient(145deg, #07101b 0%, var(--bg) 70%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image:
+        linear-gradient(rgba(112, 216, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(112, 216, 255, 0.12) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 80%);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--cyan);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(112, 216, 255, 0.24), inset 0 0 12px rgba(112, 216, 255, 0.12);
+    }
+
+    .brand-mark::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .status {
+      color: var(--green);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .status::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+    }
+
+    .panel {
+      position: relative;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero {
+      min-height: 500px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .orbital {
+      position: relative;
+      width: min(390px, 75vw);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(112, 216, 255, 0.12);
+      border-radius: 50%;
+      animation: rotate 32s linear infinite;
+    }
+
+    .orbital::before,
+    .orbital::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(112, 216, 255, 0.16);
+    }
+
+    .orbital::before { inset: 38px; }
+    .orbital::after { inset: 76px; border-style: dashed; }
+
+    .core {
+      width: 138px;
+      height: 138px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--cyan);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(112, 216, 255, 0.26), rgba(63, 140, 255, 0.08) 58%, transparent 60%);
+      box-shadow:
+        0 0 18px rgba(112, 216, 255, 0.6),
+        0 0 50px rgba(63, 140, 255, 0.28),
+        inset 0 0 24px rgba(112, 216, 255, 0.24);
+      animation: rotate 32s linear reverse infinite, pulse 3s ease-in-out infinite;
+    }
+
+    .core span {
+      color: var(--cyan);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-shadow: 0 0 12px var(--cyan);
+    }
+
+    .hero-copy {
+      position: absolute;
+      left: 26px;
+      bottom: 22px;
+    }
+
+    .hero-copy p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 44px);
+      letter-spacing: -0.04em;
+    }
+
+    .side {
+      display: grid;
+      gap: 18px;
+      grid-template-rows: auto 1fr;
+    }
+
+    .time-card,
+    .module-card {
+      padding: 22px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    #time {
+      display: block;
+      margin-top: 8px;
+      font-size: clamp(42px, 7vw, 64px);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+    }
+
+    #date {
+      display: block;
+      margin-top: 10px;
+      color: var(--cyan);
+      font-size: 14px;
+    }
+
+    .modules {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .module {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      border-top: 1px solid rgba(112, 216, 255, 0.10);
+    }
+
+    .module strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .module span {
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .voice {
+      width: 100%;
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      color: var(--text);
+      background: rgba(112, 216, 255, 0.07);
+      cursor: pointer;
+      font: inherit;
+      transition: 180ms ease;
+    }
+
+    .voice:hover {
+      border-color: var(--cyan);
+      background: rgba(112, 216, 255, 0.12);
+      transform: translateY(-1px);
+    }
+
+    #response {
+      min-height: 42px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      50% { transform: scale(1.025); filter: brightness(1.12); }
+    }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 1120px); }
+      main { grid-template-columns: 1fr; }
+      .hero { min-height: 420px; }
+      .side { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orbital, .core { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        Jarvis
+      </div>
+      <div class="status">System online</div>
+    </header>
+
+    <main>
+      <section class="panel hero" aria-label="Jarvis hoofdinterface">
+        <div class="orbital" aria-hidden="true">
+          <div class="core"><span>KJ</span></div>
+        </div>
+        <div class="hero-copy">
+          <h1>Goede dag.</h1>
+          <p>Alle systemen staan gereed.</p>
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="panel time-card">
+          <span class="label">Lokale tijd</span>
+          <time id="time">--:--</time>
+          <time id="date"></time>
+        </section>
+
+        <section class="panel module-card">
+          <span class="label">Systeemmodules</span>
+          <div class="modules">
+            <div class="module"><strong>Interface</strong><span>Online</span></div>
+            <div class="module"><strong>Automatisering</strong><span>Stand-by</span></div>
+            <div class="module"><strong>Privé modus</strong><span>Actief</span></div>
+          </div>
+          <button class="voice" id="voice" type="button">Communicatie openen</button>
+          <p id="response">Wacht op opdracht.</p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("time").textContent = now.toLocaleTimeString("nl-NL", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      document.getElementById("date").textContent = now.toLocaleDateString("nl-NL", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById("voice").addEventListener("click", () => {
+      document.getElementById("response").textContent =
+        "Het stemcommando is gereed voor een volgende versie.";
+    });
+  </script>
+</body>
+</html>
