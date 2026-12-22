@@ -3,358 +3,449 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07111f">
-  <title>Jarvis</title>
-  <meta name="description" content="Het persoonlijke Jarvis consoleconcept.">
+  <meta name="theme-color" content="#071015">
+  <title>J.A.R.V.I.S. - Karel Industrie OS</title>
   <style>
     :root {
-      --bg: #050a12;
-      --panel: rgba(10, 24, 39, 0.82);
-      --line: rgba(88, 201, 255, 0.22);
-      --cyan: #70d8ff;
-      --blue: #3f8cff;
-      --text: #edf8ff;
-      --muted: #91a9b9;
-      --green: #56d79b;
+      --bg: #071015;
+      --panel: rgba(10, 25, 32, 0.92);
+      --cyan: #00eaff;
+      --cyan-dim: #08798a;
+      --text: #b9eef3;
+      --muted: #70969c;
+      --danger: #ff6b6b;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
-      overflow-x: hidden;
-      font-family: Inter, "Segoe UI", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 50% 0%, rgba(39, 115, 175, 0.18), transparent 32rem),
-        linear-gradient(145deg, #07101b 0%, var(--bg) 70%);
+        radial-gradient(circle at 50% 20%, rgba(0,234,255,.09), transparent 28rem),
+        linear-gradient(135deg, #071015, #0b171b);
+      font-family: "Segoe UI", system-ui, sans-serif;
     }
-
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.16;
       background-image:
-        linear-gradient(rgba(112, 216, 255, 0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(112, 216, 255, 0.12) 1px, transparent 1px);
-      background-size: 44px 44px;
-      mask-image: linear-gradient(to bottom, black, transparent 80%);
+        linear-gradient(rgba(0,234,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,234,255,.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent);
     }
-
-    .shell {
-      width: min(1120px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 28px 0 40px;
-    }
-
+    .shell { max-width: 1180px; margin: 0 auto; padding: 22px; }
     header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      padding: 12px 0 26px;
+      gap: 20px;
+      border-bottom: 1px solid rgba(0,234,255,.18);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
+    h1 { margin: 0; font-size: 22px; letter-spacing: 3px; color: #dffcff; }
+    .subtitle { color: var(--muted); font-size: 11px; letter-spacing: 2px; margin-top: 7px; }
+    .clock { color: var(--cyan); font: 500 22px monospace; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    button, select, input {
+      color: var(--text);
+      background: #0b1b21;
+      border: 1px solid rgba(0,234,255,.22);
+      border-radius: 4px;
+      font: inherit;
     }
-
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--cyan);
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 24px rgba(112, 216, 255, 0.24), inset 0 0 12px rgba(112, 216, 255, 0.12);
-    }
-
-    .brand-mark::after {
-      content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 14px var(--cyan);
-    }
-
-    .status {
-      color: var(--green);
-      font-size: 12px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .status::before {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-right: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-    }
-
-    main {
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 18px;
-    }
-
+    button { cursor: pointer; padding: 9px 12px; }
+    button:hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(0,234,255,.12); }
+    .tab.active { color: #001014; background: var(--cyan); border-color: var(--cyan); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 14px; }
     .panel {
       position: relative;
-      border: 1px solid var(--line);
-      border-radius: 18px;
       background: var(--panel);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24);
-      backdrop-filter: blur(14px);
-    }
-
-    .hero {
-      min-height: 500px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-
-    .orbital {
-      position: relative;
-      width: min(390px, 75vw);
-      aspect-ratio: 1;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(112, 216, 255, 0.12);
-      border-radius: 50%;
-      animation: rotate 32s linear infinite;
-    }
-
-    .orbital::before,
-    .orbital::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      border: 1px solid rgba(112, 216, 255, 0.16);
-    }
-
-    .orbital::before { inset: 38px; }
-    .orbital::after { inset: 76px; border-style: dashed; }
-
-    .core {
-      width: 138px;
-      height: 138px;
-      display: grid;
-      place-items: center;
-      border: 2px solid var(--cyan);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(112, 216, 255, 0.26), rgba(63, 140, 255, 0.08) 58%, transparent 60%);
-      box-shadow:
-        0 0 18px rgba(112, 216, 255, 0.6),
-        0 0 50px rgba(63, 140, 255, 0.28),
-        inset 0 0 24px rgba(112, 216, 255, 0.24);
-      animation: rotate 32s linear reverse infinite, pulse 3s ease-in-out infinite;
-    }
-
-    .core span {
-      color: var(--cyan);
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      text-shadow: 0 0 12px var(--cyan);
-    }
-
-    .hero-copy {
-      position: absolute;
-      left: 26px;
-      bottom: 22px;
-    }
-
-    .hero-copy p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .hero-copy h1 {
-      margin: 0;
-      font-size: clamp(26px, 4vw, 44px);
-      letter-spacing: -0.04em;
-    }
-
-    .side {
-      display: grid;
-      gap: 18px;
-      grid-template-rows: auto 1fr;
-    }
-
-    .time-card,
-    .module-card {
-      padding: 22px;
-    }
-
-    .label {
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-
-    #time {
-      display: block;
-      margin-top: 8px;
-      font-size: clamp(42px, 7vw, 64px);
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.04em;
-    }
-
-    #date {
-      display: block;
-      margin-top: 10px;
-      color: var(--cyan);
-      font-size: 14px;
-    }
-
-    .modules {
-      display: grid;
-      align-content: start;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    .module {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 48px;
-      border-top: 1px solid rgba(112, 216, 255, 0.10);
-    }
-
-    .module strong {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .module span {
-      color: var(--green);
-      font-size: 12px;
-    }
-
-    .voice {
-      width: 100%;
-      margin-top: 16px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 1px solid rgba(0,234,255,.15);
+      border-radius: 5px;
       padding: 14px;
-      color: var(--text);
-      background: rgba(112, 216, 255, 0.07);
-      cursor: pointer;
-      font: inherit;
-      transition: 180ms ease;
+      box-shadow: inset 0 0 40px rgba(0,234,255,.025);
     }
-
-    .voice:hover {
-      border-color: var(--cyan);
-      background: rgba(112, 216, 255, 0.12);
-      transform: translateY(-1px);
+    .panel-title {
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: 2px;
+      border-bottom: 1px solid rgba(0,234,255,.12);
+      padding-bottom: 9px;
+      margin-bottom: 12px;
     }
-
-    #response {
-      min-height: 42px;
-      margin: 14px 0 0;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.55;
+    .camera-wrap {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      min-height: 300px;
+      background:
+        radial-gradient(circle at center, rgba(0,234,255,.05), transparent 40%),
+        #02070a;
+      border: 1px solid rgba(0,234,255,.18);
     }
-
-    @keyframes rotate { to { transform: rotate(360deg); } }
-    @keyframes pulse {
-      50% { transform: scale(1.025); filter: brightness(1.12); }
+    video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    video { opacity: .85; }
+    canvas { opacity: 0; transition: opacity .2s; }
+    canvas.visible { opacity: 1; }
+    .camera-status {
+      position: absolute;
+      z-index: 3;
+      right: 10px;
+      bottom: 9px;
+      color: var(--cyan);
+      font: 11px monospace;
+      text-shadow: 0 1px 4px #000;
     }
-
+    .camera-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 12px; }
+    .range-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: 10px 0; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .range-row output { min-width: 36px; color: var(--cyan); text-align: right; font: 12px monospace; }
+    label { display: block; color: var(--muted); font-size: 11px; margin: 10px 0 5px; }
+    select { width: 100%; padding: 8px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+    .voice-status { color: #66e8bd; font-size: 11px; letter-spacing: 1px; }
+    .protocols { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 12px; }
+    .protocols button { text-align: left; }
+    .telemetry { margin-top: 14px; padding: 12px; border: 1px solid rgba(0,234,255,.12); }
+    .telemetry div { display: flex; justify-content: space-between; margin: 7px 0; font-size: 11px; }
+    .conversation {
+      min-height: 260px;
+      max-height: 420px;
+      overflow: auto;
+      margin-bottom: 10px;
+    }
+    .message { max-width: 85%; padding: 10px 12px; margin: 8px 0; border-radius: 5px; font-size: 14px; }
+    .message.user { margin-left: auto; background: rgba(0,234,255,.12); border: 1px solid rgba(0,234,255,.18); }
+    .message.jarvis { background: rgba(255,255,255,.035); border-left: 2px solid var(--cyan); }
+    .composer { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+    .composer input { width: 100%; padding: 10px; }
     @media (max-width: 760px) {
-      .shell { width: min(100% - 24px, 1120px); }
-      main { grid-template-columns: 1fr; }
-      .hero { min-height: 420px; }
-      .side { grid-template-columns: 1fr; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .orbital, .core { animation: none; }
+      .grid { grid-template-columns: 1fr; }
+      header { align-items: center; }
+      .camera-wrap { min-height: 220px; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
+  <main class="shell">
     <header>
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true"></div>
-        Jarvis
+      <div>
+        <h1>J.A.R.V.I.S. — KAREL INDUSTRIE OS</h1>
+        <div class="subtitle">SPRAAK-AI, ARCHITECTUUR &amp; BLUEPRINT SCANNER</div>
       </div>
-      <div class="status">System online</div>
+      <div class="clock" id="clock">00:00:00</div>
     </header>
 
-    <main>
-      <section class="panel hero" aria-label="Jarvis hoofdinterface">
-        <div class="orbital" aria-hidden="true">
-          <div class="core"><span>KJ</span></div>
-        </div>
-        <div class="hero-copy">
-          <h1>Goede dag.</h1>
-          <p>Alle systemen staan gereed.</p>
-        </div>
-      </section>
+    <nav class="tabs" aria-label="Hoofdmenu">
+      <button class="tab" data-view="voice">Spraak AI</button>
+      <button class="tab active" data-view="camera">Blueprint Camera</button>
+      <button id="download">Download Broncode (.html)</button>
+    </nav>
 
-      <aside class="side">
-        <section class="panel time-card">
-          <span class="label">Lokale tijd</span>
-          <time id="time">--:--</time>
-          <time id="date"></time>
-        </section>
-
-        <section class="panel module-card">
-          <span class="label">Systeemmodules</span>
-          <div class="modules">
-            <div class="module"><strong>Interface</strong><span>Online</span></div>
-            <div class="module"><strong>Automatisering</strong><span>Stand-by</span></div>
-            <div class="module"><strong>Privé modus</strong><span>Actief</span></div>
+    <section class="grid">
+      <div>
+        <section class="view" id="voiceView">
+          <div class="panel">
+            <div class="panel-title">KAREL INDUSTRIE STEMVERBINDING</div>
+            <div class="conversation" id="conversation">
+              <div class="message jarvis">Klaar voor commando, meneer.</div>
+            </div>
+            <div class="composer">
+              <input id="command" type="text" placeholder="Geef een commando..." autocomplete="off">
+              <button id="send">Verstuur</button>
+              <button id="listen">Luister</button>
+            </div>
           </div>
-          <button class="voice" id="voice" type="button">Communicatie openen</button>
-          <p id="response">Wacht op opdracht.</p>
         </section>
+
+        <section class="view active" id="cameraView">
+          <div class="panel">
+            <div class="panel-title">KAREL INDUSTRIE // BLUEPRINT SCANNER</div>
+            <div class="camera-wrap">
+              <video id="video" playsinline muted></video>
+              <canvas id="blueprint"></canvas>
+              <div class="camera-status" id="filterStatus">SOBEL FILTER: IDLE</div>
+            </div>
+            <div class="camera-controls">
+              <button id="startCamera">Start Camera</button>
+              <button id="snapshot">Maak Schets Snapshot</button>
+              <button id="stopCamera">Stop</button>
+            </div>
+            <p class="hint">Klik op Start Camera om een gebouw of object om te zetten in een cyan blueprint-schets via Sobel Edge-Detection.</p>
+            <div class="range-row">
+              <label for="sensitivity">Lijngevoeligheid</label><output id="sensitivityOut">45</output>
+            </div>
+            <input id="sensitivity" type="range" min="10" max="100" step="5" value="45">
+            <div class="switch-row">
+              <label for="onlyBlueprint">Alleen Blueprint</label>
+              <input id="onlyBlueprint" type="checkbox">
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <div class="panel-title">STEM &amp; AUDIO</div>
+          <div class="switch-row">
+            <span class="voice-status">● ONLINE</span>
+          </div>
+          <label for="voices">Kies Stem (SpeechSynthesis)</label>
+          <select id="voices"></select>
+          <div class="range-row">
+            <label for="pitch">Toonhoogte (Pitch)</label><output id="pitchOut">0.85</output>
+          </div>
+          <input id="pitch" type="range" min="0.5" max="1.5" step="0.05" value="0.85">
+          <div class="range-row">
+            <label for="rate">Snelheid (Rate)</label><output id="rateOut">0.95</output>
+          </div>
+          <input id="rate" type="range" min="0.5" max="2" step="0.05" value="0.95">
+          <label for="reply">Standaard Reactie (na elk commando)</label>
+          <input id="reply" type="text" value="Direct geregeld, meneer." style="width:100%;padding:8px">
+          <button id="testVoice" style="width:100%;margin-top:10px">TEST STEM</button>
+
+          <div class="panel-title" style="margin-top:16px">SNELLE PROTOCOLLEN</div>
+          <div class="protocols">
+            <button data-command="Architectuur Idee">Architectuur Idee</button>
+            <button data-command="Blueprint Techniek">Blueprint Techniek</button>
+            <button data-command="Uitvinding Tips">Uitvinding Tips</button>
+          </div>
+
+          <div class="telemetry">
+            <div><span>Klok</span><b id="telemetryClock">--:--:--</b></div>
+            <div><span>AI-Kern</span><b>Gemini 3 Flash + Lokaal Fallback</b></div>
+          </div>
+        </div>
       </aside>
-    </main>
-  </div>
+    </section>
+  </main>
 
   <script>
+    const $ = (id) => document.getElementById(id);
+    const tabs = document.querySelectorAll(".tab");
+    tabs.forEach(tab => tab.addEventListener("click", () => {
+      tabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      $("cameraView").classList.toggle("active", tab.dataset.view === "camera");
+      $("voiceView").classList.toggle("active", tab.dataset.view === "voice");
+    }));
+
     function updateClock() {
       const now = new Date();
-      document.getElementById("time").textContent = now.toLocaleTimeString("nl-NL", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-      document.getElementById("date").textContent = now.toLocaleDateString("nl-NL", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      });
+      const text = now.toLocaleTimeString("nl-NL", { hour12: false });
+      $("clock").textContent = text;
+      $("telemetryClock").textContent = text;
     }
-
     updateClock();
     setInterval(updateClock, 1000);
 
-    document.getElementById("voice").addEventListener("click", () => {
-      document.getElementById("response").textContent =
-        "Het stemcommando is gereed voor een volgende versie.";
+    const voices = $("voices");
+    function loadVoices() {
+      const available = speechSynthesis.getVoices();
+      const nlFirst = [...available].sort((a, b) => {
+        if (a.lang.startsWith("nl") && !b.lang.startsWith("nl")) return -1;
+        if (!a.lang.startsWith("nl") && b.lang.startsWith("nl")) return 1;
+        return a.name.localeCompare(b.name);
+      });
+      voices.innerHTML = nlFirst.map(v =>
+        `<option value="${v.name}">${v.name} (${v.lang})</option>`
+      ).join("");
+    }
+    speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    $("pitch").addEventListener("input", e => $("pitchOut").value = e.target.value);
+    $("rate").addEventListener("input", e => $("rateOut").value = e.target.value);
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const selected = speechSynthesis.getVoices().find(v => v.name === voices.value);
+      if (selected) utterance.voice = selected;
+      utterance.pitch = Number($("pitch").value);
+      utterance.rate = Number($("rate").value);
+      utterance.lang = selected?.lang || "nl-NL";
+      speechSynthesis.speak(utterance);
+    }
+    $("testVoice").addEventListener("click", () => speak($("reply").value));
+
+    function addMessage(text, type) {
+      const node = document.createElement("div");
+      node.className = `message ${type}`;
+      node.textContent = text;
+      $("conversation").appendChild(node);
+      $("conversation").scrollTop = $("conversation").scrollHeight;
+    }
+
+    function respond(command) {
+      const c = command.toLowerCase();
+      let answer = $("reply").value || "Direct geregeld, meneer.";
+      if (c.includes("architectuur")) {
+        answer = "Een robuust concept: modulaire zones, natuurlijke lichtinval, energiezuinigheid en duidelijke circulatie.";
+      } else if (c.includes("blueprint")) {
+        answer = "Activeer het blueprint-protocol via Start Camera en pas de lijngevoeligheid aan.";
+        $("cameraView").classList.add("active");
+        $("voiceView").classList.remove("active");
+        tabs.forEach(t => t.classList.toggle("active", t.dataset.view === "camera"));
+      } else if (c.includes("uitvinding")) {
+        answer = "Een goed uitvindingconcept begint met het probleem, een meetbare behoefte en een eenvoudige prototypecyclus.";
+      } else if (c.includes("hallo") || c.includes("hoi")) {
+        answer = "Hallowereld, meneer. Alle systeemmodules zijn gereed.";
+      }
+      addMessage(answer, "jarvis");
+      speak(answer);
+    }
+
+    function submitCommand() {
+      const input = $("command");
+      const text = input.value.trim();
+      if (!text) return;
+      addMessage(text, "user");
+      input.value = "";
+      respond(text);
+    }
+    $("send").addEventListener("click", submitCommand);
+    $("command").addEventListener("keydown", e => { if (e.key === "Enter") submitCommand(); });
+    document.querySelectorAll("[data-command]").forEach(button =>
+      button.addEventListener("click", () => {
+        addMessage(button.dataset.command, "user");
+        respond(button.dataset.command);
+      })
+    );
+
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (Recognition) {
+      recognition = new Recognition();
+      recognition.lang = "nl-NL";
+      recognition.interimResults = false;
+      recognition.addEventListener("result", e => {
+        const text = e.results[0][0].transcript;
+        $("command").value = text;
+        submitCommand();
+      });
+    }
+    $("listen").addEventListener("click", () => {
+      if (!recognition) {
+        addMessage("Spraakherkenning wordt door deze browser niet ondersteund.", "jarvis");
+        return;
+      }
+      recognition.start();
+    });
+
+    const video = $("video");
+    const canvas = $("blueprint");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    let stream = null;
+    let rafId = null;
+    let onlyBlueprint = false;
+    let threshold = 45;
+
+    $("sensitivity").addEventListener("input", e => {
+      threshold = Number(e.target.value);
+      $("sensitivityOut").value = String(threshold);
+    });
+    $("onlyBlueprint").addEventListener("change", e => {
+      onlyBlueprint = e.target.checked;
+    });
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        video.srcObject = stream;
+        await video.play();
+        canvas.classList.add("visible");
+        $("filterStatus").textContent = "SOBEL FILTER: ACTIVE";
+        processFrame();
+      } catch (error) {
+        $("filterStatus").textContent = "CAMERA: BLOCKED";
+        addMessage("Camera toegang is geblokkeerd. Gebruik HTTPS of localhost.", "jarvis");
+      }
+    }
+
+    function stopCamera() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      canvas.classList.remove("visible");
+      $("filterStatus").textContent = "SOBEL FILTER: IDLE";
+    }
+
+    function processFrame() {
+      if (!stream || video.readyState < 2) {
+        rafId = requestAnimationFrame(processFrame);
+        return;
+      }
+      const width = 480;
+      const height = Math.round(width * video.videoHeight / video.videoWidth);
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+
+      ctx.drawImage(video, 0, 0, width, height);
+      const frame = ctx.getImageData(0, 0, width, height);
+      const { data } = frame;
+      const gray = new Uint8ClampedArray(width * height);
+      for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+        gray[p] = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+      }
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          const gx =
+            -gray[i-width-1] - 2*gray[i-1] - gray[i+width-1]
+            + gray[i-width+1] + 2*gray[i+1] + gray[i+width+1];
+          const gy =
+            -gray[i-width-1] - 2*gray[i-width] - gray[i-width+1]
+            + gray[i+width-1] + 2*gray[i+width] + gray[i+width+1];
+          const edge = Math.abs(gx) + Math.abs(gy) > threshold * 5;
+          const p = i * 4;
+          if (edge) {
+            data[p] = 0;
+            data[p + 1] = 234;
+            data[p + 2] = 255;
+            data[p + 3] = 255;
+          } else {
+            data[p] = 0;
+            data[p + 1] = 12;
+            data[p + 2] = 16;
+            data[p + 3] = onlyBlueprint ? 255 : 28;
+          }
+        }
+      }
+      ctx.putImageData(frame, 0, 0);
+      rafId = requestAnimationFrame(processFrame);
+    }
+
+    $("startCamera").addEventListener("click", startCamera);
+    $("stopCamera").addEventListener("click", stopCamera);
+    $("snapshot").addEventListener("click", () => {
+      if (!canvas.width) return;
+      const link = document.createElement("a");
+      link.download = `jarvis-blueprint-${Date.now()}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    $("download").addEventListener("click", () => {
+      const source = "<!doctype html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([source], { type: "text/html;charset=utf-8" });
+      const link = document.createElement("a");
+      link.download = "Jarvis.html";
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     });
   </script>
 </body>
